@@ -65,7 +65,7 @@ export default function Sent() {
           </div>
         )}
         <p className="muted small" style={{ marginBottom: 0 }}>
-          Replies land in your normal inbox. Mark them here to keep track. "Said no" adds the address to your opt-out list so it's never emailed again.
+          Replies are picked up automatically on the <a href="/replies">Replies</a> page, or you can mark them here by hand. "Said no" adds the address to your opt-out list so it's never emailed again.
         </p>
       </section>
     </main>

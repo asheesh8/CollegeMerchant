@@ -7,6 +7,7 @@ const LINKS = [
   ["/places", "Places"],
   ["/review", "Review"],
   ["/sent", "Sent"],
+  ["/replies", "Replies"],
   ["/settings", "Settings"],
   ["/accounts", "Accounts"],
 ];

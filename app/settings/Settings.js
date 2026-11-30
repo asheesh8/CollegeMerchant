@@ -8,6 +8,7 @@ const PROFILE_FIELDS = [
   ["why_i_collect", "Why you collect merch", "area"],
   ["items_i_would_love", "Items you'd love", "input", "Mentioned as examples, like \"socks, a hoodie, or a mug\"."],
   ["mailing_address", "Mailing address", "area", "Where they should send it. It's included in every email."],
+  ["clothing_size", "Clothing size", "input", "Used when someone replies asking what size you wear, like \"Men's M\"."],
   ["signature", "Signature", "area"],
 ];
 
@@ -79,6 +80,18 @@ export default function Settings() {
             <label htmlFor="footer">Line added to the end of every email</label>
             <textarea id="footer" rows={2} value={s.footer} onChange={set("footer")} />
           </div>
+        </section>
+
+        <section className="panel">
+          <h2>Follow-ups</h2>
+          <div className="grid grid3">
+            <div className="field"><label htmlFor="fdays">Nudge after (days with no reply)</label><input id="fdays" type="number" min="2" max="60" value={s.followup_after_days} onChange={set("followup_after_days")} /></div>
+            <div className="field"><label htmlFor="fmax">Nudges per place</label><input id="fmax" type="number" min="0" max="3" value={s.max_nudges} onChange={set("max_nudges")} /></div>
+          </div>
+          <p className="hint" style={{ marginTop: -6 }}>
+            The daily task writes a short, polite follow-up for places that haven't answered, and an answer for anyone who wrote back.
+            Each one waits in Review for you. Set nudges to 0 to only answer replies.
+          </p>
         </section>
 
         <section className="panel">
