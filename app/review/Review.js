@@ -217,6 +217,7 @@ function Followup({ t, footer, replace }) {
     <section className="panel">
       <div className="toolbar">
         <span className={`pill ${f.kind === "answer" ? "blue" : "gray"}`}>{f.kind === "answer" ? "Answer to their reply" : "Follow-up, no reply yet"}</span>
+        {f.source === "auto-draft" && <span className="pill gray" title="Written automatically from what they said. Check it, fill in any blanks, then approve.">Auto-drafted</span>}
         <span className="spacer" />
         <button onClick={() => setShowThread(!showThread)}>{showThread ? "Hide" : "Show"} earlier emails</button>
       </div>

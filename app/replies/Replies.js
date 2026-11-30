@@ -28,33 +28,41 @@ export default function Replies() {
   async function refresh() {
     try {
       const [t, s] = await Promise.all([api("/api/targets"), api("/api/stats")]);
-      setTargets(t.targets.filter((x) => x.sent));
+      const sent = t.targets.filter((x) => x.sent);
+      setTargets(sent);
       setCheckedAt(s.inbox_checked_at);
+      return { at: s.inbox_checked_at, any: sent.length > 0 };
     } catch (e) {
       setError(e.message);
+      return null;
     }
   }
-  useEffect(() => { refresh(); }, []);
+  // Opening the page checks for new replies (and drafts answers) if it's been a while.
+  useEffect(() => {
+    refresh().then((r) => {
+      if (r?.any && (!r.at || Date.now() - Date.parse(r.at) > 30 * 60000)) check();
+    });
+  }, []);
 
   async function check() {
     setChecking(true);
     setNote(null);
-    let found = 0, bounced = 0, looked = 0;
+    let found = 0, bounced = 0, looked = 0, drafted = 0;
     try {
       for (let i = 0; i < 10; i++) {
         const r = await api("/api/inbox/check", "POST", {}, { timeoutMs: 70000 });
         found += r.new_replies;
         bounced += r.bounces;
         looked += r.checked;
+        drafted += r.auto_drafted || 0;
         if (!r.more) break;
         setNote({ ok: true, message: `Looked through ${looked} emails so far…` });
       }
-      setNote({
-        ok: true,
-        message: found || bounced
-          ? `Found ${found} new ${found === 1 ? "reply" : "replies"}${bounced ? ` and ${bounced} bounced ${bounced === 1 ? "email" : "emails"}` : ""}.`
-          : looked ? `Looked through ${looked} new emails. No new replies from places you emailed.` : "No new emails since the last check.",
-      });
+      const base = found || bounced
+        ? `Found ${found} new ${found === 1 ? "reply" : "replies"}${bounced ? ` and ${bounced} bounced ${bounced === 1 ? "email" : "emails"}` : ""}.`
+        : looked ? `Looked through ${looked} new emails. No new replies from places you emailed.` : "No new emails since the last check.";
+      const extra = drafted ? ` Drafted ${drafted} ${drafted === 1 ? "answer" : "answers"} for you to check in Review > Follow-ups.` : "";
+      setNote({ ok: true, message: base + extra });
     } catch (e) {
       setNote({ ok: false, message: e.message });
     }
