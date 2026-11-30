@@ -212,6 +212,7 @@ function AccountForm({ account, onDone, onCancel }) {
     secure: Boolean(f.secure),
     username: f.username.trim() || f.email.trim(),
     password: f.password,
+    imap_host: (f.imap_host || "").trim(),
   });
 
   async function save(e) {
@@ -307,6 +308,12 @@ function AccountForm({ account, onDone, onCancel }) {
               <input id="user" type="text" placeholder={f.email || "Usually your full email address"}
                 value={f.username} onChange={set("username")} />
               <div className="hint">Leave blank to use the email address.</div>
+            </div>
+            <div className="field">
+              <label htmlFor="imap">IMAP server, for reading replies</label>
+              <input id="imap" type="text" placeholder={f.host ? `worked out from ${f.host}` : "imap.example.com"}
+                value={f.imap_host || ""} onChange={set("imap_host")} />
+              <div className="hint">Leave blank for Gmail, Outlook, Yahoo, iCloud and Zoho. The Replies page signs in with the same password, port 993.</div>
             </div>
           </details>
         </>

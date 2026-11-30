@@ -38,14 +38,17 @@ export default function Dashboard() {
   async function start() {
     stopRef.current = false;
     setRunning(true);
-    setStatus("Starting…");
+    setStatus("Checking for replies first…");
     try {
+      // So a nudge never goes to someone who just wrote back. Best effort: sending goes ahead if this fails.
+      await api("/api/inbox/check", "POST", {}, { timeoutMs: 70000 }).catch(() => {});
+      await refresh();
       while (!stopRef.current) {
         setNextAt(null);
         setStatus("Sending the next email…");
         const r = await api("/api/send", "POST");
         if (r.sent) {
-          setStatus(`Sent to ${r.sent.name} (${r.sent.email}).`);
+          setStatus(`${r.sent.followup ? "Follow-up sent" : "Sent"} to ${r.sent.name} (${r.sent.email}).`);
           await refresh();
           if (r.sent_today >= r.cap) {
             setStatus(`Done for today: ${r.sent_today} of ${r.cap} sent.`);
@@ -75,8 +78,8 @@ export default function Dashboard() {
   }
 
   const by = s?.by_status || {};
-  const toReview = by.drafted || 0;
-  const approved = by.approved || 0;
+  const toReview = (by.drafted || 0) + (s?.followups?.drafted || 0);
+  const approved = (by.approved || 0) + (s?.followups?.approved || 0);
   const needEmail = (by.new || 0) + (by.no_email || 0);
   const needDraft = by.found || 0;
   const sentTotal = (by.sent || 0) + (by.replied || 0) + (by.declined || 0);
@@ -99,6 +102,7 @@ export default function Dashboard() {
         <Link className="stat" href="/review"><div className="num">{toReview}</div><div className="lbl">Ready for you to review</div></Link>
         <Link className="stat" href="/places"><div className="num">{needEmail + needDraft}</div><div className="lbl">Places still being prepared</div></Link>
         <Link className="stat" href="/sent"><div className="num">{sentTotal}</div><div className="lbl">Sent in total · {by.replied || 0} replied</div></Link>
+        <Link className="stat" href="/replies"><div className="num">{s?.replies_to_answer ?? "–"}</div><div className="lbl">Replies needing an answer</div></Link>
       </div>
 
       <div className="two">
