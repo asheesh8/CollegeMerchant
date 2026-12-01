@@ -61,3 +61,23 @@ test("same place always gets the same wording", () => {
   const r = { text: "Sure! What size?" };
   assert.equal(autoAnswer(t, r, settings, nov).body, autoAnswer(t, r, settings, nov).body);
 });
+
+test("tech companies that say no get a funny job pitch", () => {
+  const s2 = { sender_profile: { ...settings.sender_profile, side_business: "I run my own software company, Arkitech Solutions" } };
+  const amd = autoAnswer({ id: "amd", name: "AMD", kind: "company", email: "swag@amd.com" }, { text: "Unfortunately we are unable to send merchandise." }, s2, nov);
+  assert.match(amd.body, /shucks/i);
+  assert.match(amd.body, /Lisa Su/);
+  assert.match(amd.body, /Arkitech Solutions/);
+  assert.match(amd.body, /software (roles|spots)/);
+  assert.match(amd.detail, /job/);
+  const nv = autoAnswer({ id: "nv", name: "NVIDIA", kind: "company" }, { text: "Sorry, we don't have any merch to give out." }, s2, nov);
+  assert.match(nv.body, /NVIDIA/);
+  assert.doesNotMatch(nv.body, FILL);
+});
+
+test("tech companies that say yes get a short openings ask; schools and associations don't", () => {
+  const yes = { text: "Happy to send a hoodie! What size?" };
+  assert.match(autoAnswer({ id: "x", name: "Datadog", kind: "company" }, yes, settings, nov).body, /software roles/);
+  assert.doesNotMatch(autoAnswer(t, yes, settings, nov).body, /software roles/);
+  assert.doesNotMatch(autoAnswer({ id: "y", name: "American Statistical Association", kind: "company" }, yes, settings, nov).body, /software roles/);
+});

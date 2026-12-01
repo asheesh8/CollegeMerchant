@@ -10,6 +10,7 @@ const PROFILE_FIELDS = [
   ["mailing_address", "Mailing address", "area", "Where they should send it. It's included in every email."],
   ["clothing_size", "Clothing size", "input", "Used when someone replies asking what size you wear, like \"Men's M\"."],
   ["signature", "Signature", "area"],
+  ["side_business", "Your company (for job asks)", "area", "Used when a tech company writes back: the reply turns into a light pitch asking about software openings."],
 ];
 
 export default function Settings() {
