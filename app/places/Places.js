@@ -199,12 +199,17 @@ function AddPlaces({ onAdded }) {
   const set = (k) => (e) => setF((o) => ({ ...o, [k]: e.target.value }));
 
   function parseBulk() {
-    // One per line: name, website, notes  (website and notes optional)
+    // One per line: name, website, notes  (website and notes optional).
+    // A field that is an email address (anywhere after the name) becomes the contact email.
+    const isEmail = (x) => /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(x);
     return bulk.split("\n").map((l) => l.trim()).filter(Boolean).map((line) => {
-      const [name, website = "", ...rest] = line.split(",").map((x) => x.trim());
+      const [name, ...fields] = line.split(",").map((x) => x.trim());
+      const at = fields.findIndex(isEmail);
+      const email = at >= 0 ? fields.splice(at, 1)[0] : "";
+      const [website = "", ...rest] = fields;
       const notes = rest.join(", ");
       const kind = /universit|college|school|institute/i.test(name) ? "school" : "company";
-      return { name, website, notes, kind };
+      return { name, website, notes, kind, email };
     });
   }
 
@@ -254,9 +259,9 @@ function AddPlaces({ onAdded }) {
         </>
       ) : (
         <div className="field">
-          <label htmlFor="b">One place per line: name, website, why you like them</label>
+          <label htmlFor="b">One place per line: name, website, email (optional), why you like them</label>
           <textarea id="b" rows={6} value={bulk} onChange={(e) => setBulk(e.target.value)}
-            placeholder={"Northeastern University, northeastern.edu, considering their cybersecurity master's\nNVIDIA, nvidia.com, I use CUDA in my coursework"} />
+            placeholder={"Northeastern University, northeastern.edu, admissions@northeastern.edu, considering their cybersecurity master's\nNVIDIA, nvidia.com, I use CUDA in my coursework"} />
         </div>
       )}
       <button className="primary" disabled={busy || (mode === "one" ? !f.name.trim() : !bulk.trim())}>{busy ? "Adding…" : "Add"}</button>
